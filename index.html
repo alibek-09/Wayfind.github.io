@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профориентация — какая профессия тебе подходит</title>
+<style>
+  :root{
+    --green:#1FA35B;
+    --green-dark:#15803F;
+    --green-soft:#E3F5EA;
+    --yellow:#FFD23F;
+    --yellow-soft:#FFF6D1;
+    --black:#111111;
+    --gray:#6B6B6B;
+    --line:#E6E6E0;
+    --bg:#F7F7F2;
+    --white:#FFFFFF;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--black);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 0 26px;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+  .logo-mark{
+    width:30px;height:30px;border-radius:9px;background:var(--black);
+    display:grid;place-items:center;
+  }
+  .logo-mark span{width:12px;height:12px;border-radius:50%;background:var(--yellow);box-shadow:6px 6px 0 -2px var(--green)}
+  .counter{font-size:14px;color:var(--gray);font-weight:600}
+
+  .card{
+    background:var(--white);border:1px solid var(--line);
+    border-radius:var(--radius);padding:34px 30px;
+  }
+  .screen{display:none;animation:fade .35s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* START */
+  .hero h1{font-size:clamp(30px,6vw,46px);line-height:1.08;letter-spacing:-1.2px;font-weight:850;margin-bottom:16px}
+  .hero h1 mark{background:linear-gradient(transparent 58%,var(--yellow) 58%);color:inherit;padding:0 2px}
+  .hero p{color:var(--gray);font-size:17px;max-width:540px;margin-bottom:28px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
+  .fact{background:var(--bg);border-radius:14px;padding:14px}
+  .fact b{display:block;font-size:22px;letter-spacing:-.5px}
+  .fact span{font-size:13px;color:var(--gray)}
+
+  .btn{
+    appearance:none;border:none;cursor:pointer;font:inherit;font-weight:700;
+    font-size:16px;padding:15px 26px;border-radius:14px;
+    background:var(--black);color:var(--white);
+    transition:transform .15s ease,background .2s ease,opacity .2s;
+  }
+  .btn:hover{background:#000;transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.green{background:var(--green)}
+  .btn.green:hover{background:var(--green-dark)}
+  .btn.ghost{background:transparent;color:var(--black);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--black)}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+
+  /* QUIZ */
+  .progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:26px}
+  .progress div{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .35s ease}
+  .q-tag{
+    display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+    background:var(--yellow-soft);color:#8A6A00;padding:5px 10px;border-radius:8px;margin-bottom:14px;
+  }
+  .q-text{font-size:clamp(21px,4.4vw,27px);font-weight:750;letter-spacing:-.4px;line-height:1.25;margin-bottom:26px}
+  .options{display:grid;gap:10px}
+  .opt{
+    display:flex;align-items:center;gap:14px;text-align:left;
+    width:100%;padding:15px 16px;border-radius:14px;cursor:pointer;
+    background:var(--white);border:1.5px solid var(--line);font:inherit;font-size:16px;color:var(--black);
+    transition:border-color .15s,background .15s,transform .1s;
+  }
+  .opt:hover{border-color:var(--black)}
+  .opt:active{transform:scale(.99)}
+  .opt .k{
+    flex:0 0 28px;height:28px;border-radius:8px;background:var(--bg);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--gray);
+  }
+  .opt.selected{border-color:var(--green);background:var(--green-soft)}
+  .opt.selected .k{background:var(--green);color:var(--white)}
+
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .scale .opt{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 6px;font-size:13px;line-height:1.2;min-height:96px}
+  .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);transition:.15s}
+  .scale .opt:nth-child(1) .dot{width:26px;height:26px}
+  .scale .opt:nth-child(5) .dot{width:26px;height:26px}
+  .scale .opt:nth-child(3) .dot{width:16px;height:16px}
+  .scale .opt.selected .dot{background:var(--green);border-color:var(--green)}
+  .scale-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-top:10px;padding:0 4px}
+
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+  .hint{font-size:13px;color:var(--gray)}
+
+  /* RESULTS */
+  .res-head h2{font-size:clamp(26px,5vw,36px);letter-spacing:-.8px;line-height:1.1;margin-bottom:8px}
+  .res-head p{color:var(--gray);margin-bottom:26px}
+  .podium{display:grid;gap:12px;margin-bottom:28px}
+  .p-card{border-radius:var(--radius);padding:22px 22px;border:1px solid var(--line);background:var(--white);position:relative}
+  .p-card.first{background:var(--black);color:var(--white);border-color:var(--black)}
+  .p-card.second{background:var(--green-soft);border-color:#C6E9D3}
+  .p-card.third{background:var(--yellow-soft);border-color:#F4E3A1}
+  .p-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+  .place{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:.7}
+  .p-card.first .place{color:var(--yellow);opacity:1}
+  .p-name{font-size:clamp(20px,4vw,25px);font-weight:800;letter-spacing:-.4px;line-height:1.2;margin-top:2px}
+  .pct{font-size:28px;font-weight:850;letter-spacing:-1px;white-space:nowrap}
+  .p-card.first .pct{color:var(--yellow)}
+  .p-desc{font-size:15px;opacity:.85;margin-bottom:12px}
+  .bar{height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}
+  .p-card.first .bar{background:rgba(255,255,255,.15)}
+  .bar div{height:100%;background:var(--green);border-radius:99px;width:0;transition:width 1s ease}
+  .p-card.first .bar div{background:var(--yellow)}
+  .why{font-size:13px;margin-top:10px;opacity:.75}
+
+  .section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gray);margin:30px 0 12px}
+  .list{display:grid;gap:8px}
+  .row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+  .row .n{font-weight:800;color:var(--gray);font-size:14px}
+  .row .nm{font-weight:650;font-size:15px;line-height:1.25}
+  .row .nm small{display:block;color:var(--gray);font-weight:400;font-size:13px}
+  .row .v{font-weight:800;color:var(--green-dark)}
+
+  .traits{display:grid;gap:10px}
+  .trait{display:grid;grid-template-columns:150px 1fr 42px;align-items:center;gap:12px;font-size:14px}
+  .trait .bar{height:10px;background:var(--bg)}
+  .trait .bar div{background:var(--black)}
+  .trait.top .bar div{background:var(--green)}
+  .trait b{text-align:right;font-size:13px}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+  .note{font-size:13px;color:var(--gray);margin-top:22px}
+  footer{text-align:center;font-size:12px;color:var(--gray);margin-top:28px}
+
+  @media (max-width:560px){
+    .wrap{padding:16px 12px 40px}
+    .card{padding:24px 18px;border-radius:16px}
+    .facts{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .fact{padding:11px}
+    .fact b{font-size:18px}
+    .fact span{font-size:11.5px}
+    .scale{grid-template-columns:1fr;gap:8px}
+    .scale .opt{flex-direction:row;justify-content:flex-start;min-height:0;padding:13px 14px;font-size:15px;text-align:left;gap:14px}
+    .scale .opt .dot{width:20px !important;height:20px !important}
+    .scale-legend{display:none}
+    .trait{grid-template-columns:110px 1fr 38px;font-size:13px}
+    .btn{width:100%}
+    .nav .btn{width:auto;flex:1}
+    .hint{display:none}
+    .p-card{padding:18px}
+    .pct{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="logo-mark"><span></span></div>Профтест</div>
+    <div class="counter" id="counter"></div>
+  </header>
+
+  <!-- START -->
+  <section class="screen active" id="start">
+    <div class="card hero">
+      <h1>Какая профессия <mark>подходит тебе</mark> больше всего?</h1>
+      <p>Ответь честно на вопросы о своих интересах, привычках и характере. Мы сравним твой профиль с 50 профессиями и покажем, какие из них тебе ближе всего.</p>
+      <div class="facts">
+        <div class="fact"><b id="qCount">33</b><span>вопроса</span></div>
+        <div class="fact"><b>~7 мин</b><span>на прохождение</span></div>
+        <div class="fact"><b>50</b><span>профессий</span></div>
+      </div>
+      <button class="btn green" id="startBtn">Начать тест →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz">
+    <div class="card">
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="q-tag" id="qTag">Вопрос</div>
+      <div class="q-text" id="qText"></div>
+      <div id="qOptions"></div>
+      <div class="nav">
+        <button class="btn ghost" id="backBtn">← Назад</button>
+        <span class="hint">Можно отвечать клавишами 1–8</span>
+        <button class="btn" id="nextBtn" disabled>Далее →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="result">
+    <div class="card">
+      <div class="res-head">
+        <h2>Твои результаты</h2>
+        <p>Профессии отсортированы по тому, насколько они совпадают с твоими интересами и сильными сторонами.</p>
+      </div>
+      <div class="podium" id="podium"></div>
+
+      <div class="section-title">Ещё подходящие варианты</div>
+      <div class="list" id="moreList"></div>
+
+      <div class="section-title">Твой профиль интересов</div>
+      <div class="traits" id="traits"></div>
+
+      <div class="actions">
+        <button class="btn green" id="restartBtn">Пройти заново</button>
+        <button class="btn ghost" id="allBtn">Показать все 50</button>
+      </div>
+      <p class="note">Результат — это подсказка, а не приговор. Используй его как отправную точку: почитай о профессиях из топа, поговори с людьми, которые в них работают, попробуй себя на практике.</p>
+    </div>
+  </section>
+
+  <footer>Профтест · ответы нигде не сохраняются</footer>
+</div>
+
+<script>
+/* ===== ШКАЛЫ ===== */
+const DIMS = ["tech","analyt","create","social","lead","order","hands","outdoor","care","words"];
+const DIM_LABELS = {
+  tech:"Технологии и IT",
+  analyt:"Анализ и наука",
+  create:"Творчество",
+  social:"Общение с людьми",
+  lead:"Лидерство и бизнес",
+  order:"Порядок и точность",
+  hands:"Работа руками",
+  outdoor:"Движение и природа",
+  care:"Забота и здоровье",
+  words:"Слова и языки"
+};
+
+/* ===== ВОПРОСЫ ===== */
+const SCALE_LABELS = ["Совсем нет","Скорее нет","Не знаю","Скорее да","Точно да"];
+
+const scaleQuestions = [
+  {t:"Мне интересно разбираться, как устроены компьютеры, приложения и сайты.", w:{tech:3}},
+  {t:"Я люблю решать логические задачи и головоломки.", w:{analyt:3,tech:1}},
+  {t:"Мне нравится рисовать, сочинять, придумывать что-то новое.", w:{create:3}},
+  {t:"Мне легко знакомиться и общаться с новыми людьми.", w:{social:3}},
+  {t:"В группе я часто беру на себя роль организатора.", w:{lead:3}},
+  {t:"Мне комфортно, когда всё разложено по полочкам и есть чёткий план.", w:{order:3}},
+  {t:"Я люблю мастерить, чинить, работать руками.", w:{hands:3}},
+  {t:"Мне тяжело долго сидеть в помещении — тянет на улицу.", w:{outdoor:3}},
+  {t:"Когда кому-то плохо, я первым(ой) хочу помочь.", w:{care:3,social:1}},
+  {t:"Я люблю читать и писать, легко выражаю мысли словами.", w:{words:3}},
+  {t:"Мне интересны цифры, графики и статистика.", w:{analyt:2,order:1}},
+  {t:"Я хотел(а) бы когда-нибудь открыть своё дело.", w:{lead:3}},
+  {t:"Мне нравится изучать иностранные языки.", w:{words:3,social:1}},
+  {t:"Меня не пугают вид крови и медицинские процедуры.", w:{care:2,hands:1}},
+  {t:"Я замечаю детали, которые другие пропускают: ошибки, неточности.", w:{order:2,analyt:1}},
+  {t:"Мне интересна природа: животные, растения, экология.", w:{outdoor:2,care:1,analyt:1}},
+  {t:"Я могу часами сидеть над сложной задачей, пока не решу её.", w:{analyt:2,tech:1}},
+  {t:"Мне важно, чтобы работа была творческой, а не однообразной.", w:{create:2}},
+  {t:"Я умею убеждать людей и отстаивать свою точку зрения.", w:{lead:2,words:1,social:1}},
+  {t:"Мне нравятся спорт и физическая активность.", w:{outdoor:3,hands:1}},
+  {t:"Я умею объяснять сложные вещи простыми словами.", w:{social:2,words:2}},
+  {t:"Мне интересно, как работают механизмы, двигатели и электроника.", w:{hands:2,tech:2}},
+  {t:"В стрессовой ситуации я сохраняю спокойствие и быстро принимаю решения.", w:{lead:2,care:1,outdoor:1}},
+  {t:"Мне нравится выступать перед публикой.", w:{social:2,create:1,lead:1}},
+  {t:"Я хочу, чтобы моя работа напрямую помогала людям.", w:{care:2,social:2}}
+];
+
+const choiceQuestions = [
+  {t:"Свободный день. Что выберешь?", o:[
+    ["Собрать или починить что-нибудь",{hands:3}],
+    ["Поиграть в игру или попрограммировать",{tech:3}],
+    ["Встретиться с друзьями",{social:3}],
+    ["Поход, спорт, прогулка на природе",{outdoor:3}],
+    ["Книга, сериал, статья — чтобы подумать",{words:2,analyt:1}],
+    ["Рисовать, музыка, монтаж видео",{create:3}]
+  ]},
+  {t:"Какой школьный предмет нравился больше всего?", o:[
+    ["Математика или физика",{analyt:3,tech:1}],
+    ["Информатика",{tech:3}],
+    ["Литература или иностранный язык",{words:3}],
+    ["Биология или химия",{analyt:2,care:1,outdoor:1}],
+    ["Рисование или музыка",{create:3}],
+    ["Физкультура",{outdoor:3}],
+    ["История или обществознание",{words:2,social:1,lead:1}],
+    ["Труды / технология",{hands:3}]
+  ]},
+  {t:"Где тебе хотелось бы работать?", o:[
+    ["В офисе за компьютером",{tech:2,order:2}],
+    ["В мастерской или лаборатории",{hands:3,analyt:1}],
+    ["На улице, в разъездах, в поле",{outdoor:3}],
+    ["Среди людей: школа, клиника, зал",{social:2,care:2}],
+    ["В творческой студии",{create:3}],
+    ["Где угодно — главное, чтобы бизнес был мой",{lead:3}]
+  ]},
+  {t:"Что для тебя главное в работе?", o:[
+    ["Высокий доход",{lead:2,analyt:1}],
+    ["Стабильность и понятные правила",{order:3}],
+    ["Свобода самовыражения",{create:3}],
+    ["Помогать людям",{care:3,social:1}],
+    ["Интересные сложные задачи",{analyt:2,tech:1}],
+    ["Движение, поездки, приключения",{outdoor:3}]
+  ]},
+  {t:"В групповом проекте ты обычно…", o:[
+    ["Лидер — распределяю задачи",{lead:3}],
+    ["Генератор идей",{create:3}],
+    ["Технарь — делаю сложную техническую часть",{tech:2,hands:1}],
+    ["Аналитик — проверяю и считаю",{analyt:2,order:1}],
+    ["Связующее звено — всех мирю и поддерживаю",{social:3}],
+    ["Оформляю, пишу тексты, презентую",{words:3}]
+  ]},
+  {t:"Какую задачу ты возьмёшь с удовольствием?", o:[
+    ["Написать программу или бота",{tech:3}],
+    ["Провести исследование и найти закономерность",{analyt:3}],
+    ["Придумать рекламную кампанию",{create:2,words:1}],
+    ["Провести переговоры и заключить сделку",{lead:2,social:1,words:1}],
+    ["Ухаживать за больным человеком или животным",{care:3}],
+    ["Построить что-то своими руками",{hands:3}]
+  ]},
+  {t:"Как тебе комфортнее работать?", o:[
+    ["Одному, в тишине и концентрации",{analyt:1,tech:1,order:1}],
+    ["В небольшой дружной команде",{social:1,create:1}],
+    ["Постоянно общаясь с разными людьми",{social:3}],
+    ["Руководя командой",{lead:3}]
+  ]},
+  {t:"Что тебя раздражает сильнее всего?", o:[
+    ["Хаос и беспорядок",{order:3}],
+    ["Скука и рутина",{create:2,outdoor:1}],
+    ["Одиночество и тишина",{social:2}],
+    ["Работа без смысла и пользы",{care:2,analyt:1}]
+  ]}
+];
+
+/* перемешиваем: после каждых 3 вопросов-шкал — вопрос с выбором */
+const QUESTIONS = [];
+(function build(){
+  let s = 0, c = 0;
+  while (s < scaleQuestions.length || c < choiceQuestions.length){
+    for (let i=0;i<3 && s<scaleQuestions.length;i++) QUESTIONS.push({type:"scale",...scaleQuestions[s++]});
+    if (c < choiceQuestions.length) QUESTIONS.push({type:"choice",...choiceQuestions[c++]});
+  }
+})();
+
+/* ===== ПРОФЕССИИ ===== */
+/* порядок: tech, analyt, create, social, lead, order, hands, outdoor, care, words (0–5) */
+const PROFESSIONS = [
+  ["Программист","Создаёт сайты, приложения и сервисы, которыми пользуются миллионы.",[5,4,2,1,1,3,1,0,0,1]],
+  ["Аналитик данных / Data Scientist","Находит закономерности в больших данных и помогает бизнесу принимать решения.",[4,5,1,1,1,3,0,0,0,1]],
+  ["UX/UI-дизайнер","Проектирует удобные и красивые интерфейсы приложений и сайтов.",[3,2,5,3,1,2,1,0,1,1]],
+  ["Графический дизайнер","Создаёт логотипы, айдентику, афиши и визуальный стиль брендов.",[2,1,5,1,1,1,2,0,0,1]],
+  ["Врач","Диагностирует и лечит людей, спасает здоровье и жизни.",[1,4,0,4,2,3,3,0,5,1]],
+  ["Медсестра / медбрат","Ухаживает за пациентами и помогает врачам в лечении.",[0,2,0,4,1,3,3,0,5,1]],
+  ["Психолог","Помогает людям справляться с трудностями и лучше понимать себя.",[0,3,1,5,1,1,0,0,5,3]],
+  ["Учитель / преподаватель","Передаёт знания и вдохновляет учеников.",[1,2,2,5,3,2,0,0,3,4]],
+  ["Предприниматель","Запускает собственный бизнес, рискует и создаёт новое.",[2,3,3,3,5,2,1,1,0,2]],
+  ["Маркетолог","Продвигает продукты, изучает аудиторию и придумывает кампании.",[2,3,4,3,3,2,0,0,0,3]],
+  ["Менеджер проектов","Организует команду и доводит проекты до результата в срок.",[2,3,1,4,5,4,0,0,0,2]],
+  ["Бухгалтер","Ведёт учёт финансов компании, следит за точностью цифр.",[1,3,0,1,1,5,0,0,0,0]],
+  ["Финансовый аналитик","Оценивает инвестиции, рынки и финансовое здоровье компаний.",[2,5,0,1,2,4,0,0,0,1]],
+  ["Юрист","Защищает права людей и компаний, работает с законами и договорами.",[0,4,1,3,3,4,0,0,1,5]],
+  ["Журналист","Ищет новости, берёт интервью и рассказывает истории людям.",[1,3,3,4,2,1,0,2,0,5]],
+  ["Писатель / копирайтер","Создаёт тексты: от книг и сценариев до рекламы.",[1,2,5,1,1,1,0,0,0,5]],
+  ["Переводчик","Переводит тексты и речь, соединяя людей разных стран.",[1,2,2,2,0,3,0,0,0,5]],
+  ["Инженер-механик","Проектирует машины, механизмы и оборудование.",[3,4,2,0,1,3,5,1,0,0]],
+  ["Инженер-строитель","Проектирует и строит здания, мосты и дороги.",[2,4,2,1,2,4,4,3,0,0]],
+  ["Архитектор","Придумывает облик зданий и городских пространств.",[2,3,5,1,2,3,3,1,0,0]],
+  ["Электрик / электромонтажник","Монтирует и чинит электросети и оборудование.",[2,2,0,1,0,3,5,2,0,0]],
+  ["Автомеханик","Диагностирует и ремонтирует автомобили.",[2,2,0,1,0,2,5,1,0,0]],
+  ["Повар / шеф-повар","Создаёт блюда и управляет кухней ресторана.",[0,1,4,2,2,2,5,0,1,0]],
+  ["Агроном","Выращивает урожай с помощью науки о почве и растениях.",[1,3,0,1,1,2,3,5,1,0]],
+  ["Ветеринар","Лечит животных и заботится об их здоровье.",[0,4,0,2,1,2,4,3,5,0]],
+  ["Биолог / эколог","Изучает живую природу и защищает окружающую среду.",[1,5,1,1,0,2,2,4,1,1]],
+  ["Химик / учёный-исследователь","Ставит эксперименты и делает научные открытия.",[2,5,1,0,0,3,3,0,0,1]],
+  ["Фитнес-тренер","Помогает людям стать сильнее, здоровее и выносливее.",[0,1,1,4,2,1,3,5,3,0]],
+  ["Профессиональный спортсмен","Тренируется и выступает на соревнованиях.",[0,0,1,2,1,1,3,5,0,0]],
+  ["Спасатель / пожарный","Помогает людям в чрезвычайных ситуациях.",[1,1,0,3,2,2,4,5,4,0]],
+  ["Пилот","Управляет самолётом и отвечает за безопасность пассажиров.",[4,3,0,1,3,4,4,3,0,0]],
+  ["Гид / тур-менеджер","Показывает путешественникам мир и организует поездки.",[0,1,2,5,2,1,0,5,1,4]],
+  ["HR-менеджер","Подбирает людей в команду и заботится о сотрудниках.",[1,2,1,5,3,3,0,0,2,3]],
+  ["Менеджер по продажам","Находит клиентов, ведёт переговоры и закрывает сделки.",[1,1,1,5,4,1,0,1,0,3]],
+  ["Актёр","Создаёт образы на сцене и на экране.",[0,1,5,4,1,0,1,1,0,4]],
+  ["Музыкант / саунд-продюсер","Сочиняет, исполняет и записывает музыку.",[1,1,5,2,1,1,3,0,0,1]],
+  ["Фотограф / видеограф","Снимает фото и видео, рассказывает истории через кадр.",[3,1,5,2,1,1,3,3,0,0]],
+  ["Специалист по кибербезопасности","Защищает системы и данные от хакеров.",[5,5,1,0,1,4,1,0,0,0]],
+  ["Разработчик / дизайнер игр","Придумывает и создаёт видеоигры.",[4,3,5,1,1,2,1,0,0,2]],
+  ["Социальный работник","Поддерживает людей в трудной жизненной ситуации.",[0,1,1,5,1,2,1,1,5,2]],
+  ["Логист","Выстраивает доставку грузов быстро и выгодно.",[2,3,0,2,3,5,0,1,0,1]],
+  ["Дипломат / специалист по международным отношениям","Представляет страну и ведёт переговоры на мировом уровне.",[0,3,1,5,4,2,0,1,0,5]],
+  ["Режиссёр / продюсер","Руководит созданием фильмов, клипов и шоу.",[2,2,5,4,5,2,1,1,0,3]],
+  ["Стоматолог","Лечит зубы, работает с точной техникой.",[1,3,1,3,2,3,5,0,5,0]],
+  ["Фармацевт","Разбирается в лекарствах и консультирует пациентов.",[1,4,0,3,1,4,2,0,4,0]],
+  ["Ландшафтный дизайнер","Проектирует сады, парки и зелёные пространства.",[1,2,4,2,2,2,4,5,0,0]],
+  ["Инженер-робототехник","Создаёт роботов и автоматизированные системы.",[5,5,3,0,1,3,4,0,0,0]],
+  ["Экономист","Изучает рынки, прогнозирует и анализирует экономику.",[2,5,0,2,3,4,0,0,0,2]],
+  ["Следователь / полицейский","Расследует преступления и обеспечивает безопасность.",[1,3,0,3,3,4,2,4,3,1]],
+  ["Дизайнер одежды","Создаёт коллекции одежды и аксессуаров.",[1,1,5,2,2,1,4,0,0,0]]
+];
+
+/* ===== СОСТОЯНИЕ ===== */
+let current = 0;
+const answers = new Array(QUESTIONS.length).fill(null);
+
+const $ = id => document.getElementById(id);
+const show = id => {
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+$("qCount").textContent = QUESTIONS.length;
+
+/* ===== РЕНДЕР ВОПРОСА ===== */
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  $("counter").textContent = `${current+1} / ${QUESTIONS.length}`;
+  $("progressBar").style.width = (current / QUESTIONS.length * 100) + "%";
+  $("qTag").textContent = q.type === "scale" ? "Насколько это про тебя?" : "Выбери один вариант";
+  $("qText").textContent = q.t;
+
+  const box = $("qOptions");
+  box.innerHTML = "";
+
+  if (q.type === "scale"){
+    const wrap = document.createElement("div");
+    wrap.className = "options scale";
+    SCALE_LABELS.forEach((label,i)=>{
+      const b = document.createElement("button");
+      b.className = "opt" + (answers[current]===i ? " selected" : "");
+      b.innerHTML = `<span class="dot"></span><span>${label}</span>`;
+      b.onclick = ()=>choose(i);
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+    const leg = document.createElement("div");
+    leg.className = "scale-legend";
+    leg.innerHTML = "<span>Не про меня</span><span>Это точно я</span>";
+    box.appendChild(leg);
+  } else {
+    const wrap = document.createElement("div");
+    wrap.className = "options";
+    q.o.forEach((opt,i)=>{
+      const b = document.createElement("button");
+      b.className = "opt" + (answers[current]===i ? " selected" : "");
+      b.innerHTML = `<span class="k">${i+1}</span><span>${opt[0]}</span>`;
+      b.onclick = ()=>choose(i);
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  }
+
+  $("backBtn").style.visibility = current === 0 ? "hidden" : "visible";
+  $("nextBtn").disabled = answers[current] === null;
+  $("nextBtn").textContent = current === QUESTIONS.length-1 ? "Результат →" : "Далее →";
+}
+
+let autoTimer = null;
+function choose(i){
+  answers[current] = i;
+  renderQuestion();
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(next, 280);
+}
+function next(){
+  clearTimeout(autoTimer);
+  if (answers[current] === null) return;
+  if (current < QUESTIONS.length-1){ current++; renderQuestion(); }
+  else finish();
+}
+function back(){
+  clearTimeout(autoTimer);
+  if (current > 0){ current--; renderQuestion(); }
+}
+
+/* ===== АНАЛИЗ ===== */
+function computeProfile(){
+  const score = {}, max = {};
+  DIMS.forEach(d=>{score[d]=0;max[d]=0});
+
+  QUESTIONS.forEach((q,qi)=>{
+    const a = answers[qi];
+    if (q.type === "scale"){
+      for (const d in q.w){
+        score[d] += a * q.w[d];
+        max[d]   += 4 * q.w[d];
+      }
+    } else {
+      const localMax = {};
+      q.o.forEach(o=>{ for (const d in o[1]) localMax[d] = Math.max(localMax[d]||0, o[1][d]); });
+      for (const d in localMax) max[d] += localMax[d];
+      const chosen = q.o[a][1];
+      for (const d in chosen) score[d] += chosen[d];
+    }
+  });
+
+  const p = {};
+  DIMS.forEach(d=> p[d] = max[d] ? score[d]/max[d] : 0);
+  return p;
+}
+
+function matchProfessions(p){
+  const u = DIMS.map(d=>p[d]);
+  const uMean = u.reduce((a,b)=>a+b,0)/u.length;
+  const uc = u.map(x=>x-uMean);
+  const uNorm = Math.sqrt(uc.reduce((a,b)=>a+b*b,0)) || 1;
+
+  return PROFESSIONS.map(([name,desc,vec])=>{
+    const f = vec.map(x=>x/5);
+    // 1) насколько высоки интересы человека в том, что важно для профессии
+    const sumF = f.reduce((a,b)=>a+b,0);
+    const weighted = f.reduce((acc,fv,i)=>acc + fv*u[i], 0) / sumF;
+    // 2) похожесть «формы» профиля (что сильнее, что слабее)
+    const fMean = sumF/f.length;
+    const fc = f.map(x=>x-fMean);
+    const fNorm = Math.sqrt(fc.reduce((a,b)=>a+b*b,0)) || 1;
+    const cos = uc.reduce((acc,x,i)=>acc + x*fc[i], 0) / (uNorm*fNorm);
+    const raw = 0.55*weighted + 0.45*((cos+1)/2);
+    const pct = Math.max(5, Math.min(99, Math.round(raw*100*1.12)));
+
+    const why = DIMS
+      .map((d,i)=>({d, v:u[i]*f[i]}))
+      .sort((a,b)=>b.v-a.v)
+      .slice(0,3)
+      .filter(x=>x.v>0.15)
+      .map(x=>DIM_LABELS[x.d].toLowerCase());
+
+    return {name, desc, pct, raw, why};
+  }).sort((a,b)=>b.raw-a.raw);
+}
+
+/* ===== РЕЗУЛЬТАТ ===== */
+let lastResults = [];
+function finish(){
+  $("progressBar").style.width = "100%";
+  const profile = computeProfile();
+  const results = matchProfessions(profile);
+  lastResults = results;
+  $("counter").textContent = "Готово";
+
+  // топ-3
+  const classes = ["first","second","third"];
+  const places = ["1-е место","2-е место","3-е место"];
+  $("podium").innerHTML = results.slice(0,3).map((r,i)=>`
+    <div class="p-card ${classes[i]}">
+      <div class="p-top">
+        <div>
+          <div class="place">${places[i]}</div>
+          <div class="p-name">${r.name}</div>
+        </div>
+        <div class="pct">${r.pct}%</div>
+      </div>
+      <div class="p-desc">${r.desc}</div>
+      <div class="bar"><div data-w="${r.pct}"></div></div>
+      ${r.why.length ? `<div class="why">Совпадение по: ${r.why.join(", ")}</div>` : ""}
+    </div>`).join("");
+
+  renderMore(10);
+
+  // профиль
+  const sorted = DIMS.map(d=>({d,v:profile[d]})).sort((a,b)=>b.v-a.v);
+  $("traits").innerHTML = sorted.map((t,i)=>`
+    <div class="trait ${i<3?"top":""}">
+      <span>${DIM_LABELS[t.d]}</span>
+      <div class="bar"><div data-w="${Math.round(t.v*100)}"></div></div>
+      <b>${Math.round(t.v*100)}%</b>
+    </div>`).join("");
+
+  $("allBtn").style.display = "";
+  show("result");
+  animateBars();
+}
+
+function renderMore(limit){
+  $("moreList").innerHTML = lastResults.slice(3,limit).map((r,i)=>`
+    <div class="row">
+      <span class="n">${i+4}</span>
+      <span class="nm">${r.name}<small>${r.desc}</small></span>
+      <span class="v">${r.pct}%</span>
+    </div>`).join("");
+}
+
+function animateBars(){
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      document.querySelectorAll("#result .bar div").forEach(b=> b.style.width = b.dataset.w + "%");
+    },60);
+  });
+}
+
+/* ===== СОБЫТИЯ ===== */
+$("startBtn").onclick = ()=>{ current = 0; show("quiz"); renderQuestion(); };
+$("nextBtn").onclick = next;
+$("backBtn").onclick = back;
+$("restartBtn").onclick = ()=>{
+  answers.fill(null); current = 0;
+  show("quiz"); renderQuestion();
+};
+$("allBtn").onclick = ()=>{
+  renderMore(lastResults.length);
+  $("allBtn").style.display = "none";
+};
+
+document.addEventListener("keydown", e=>{
+  if (!$("quiz").classList.contains("active")) return;
+  const q = QUESTIONS[current];
+  const n = parseInt(e.key,10);
+  const count = q.type === "scale" ? 5 : q.o.length;
+  if (n >= 1 && n <= count) choose(n-1);
+  else if (e.key === "Enter") next();
+  else if (e.key === "Backspace" || e.key === "ArrowLeft") back();
+  else if (e.key === "ArrowRight") next();
+});
+</script>
+</body>
+</html>
